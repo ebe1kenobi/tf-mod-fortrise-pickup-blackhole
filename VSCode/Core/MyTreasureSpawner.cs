@@ -43,8 +43,9 @@ namespace TFModFortRisePickupBlackHole
         }
         else
         {
-          draw = rnd.Next(0, 10);
+          draw = rnd.Next(0, TFModFortRisePickupBlackHoleModule.Settings.treasureRate); 
         }
+        Logger.Info("GetChestSpawnsForLevel_patch BlackHole draw="+ draw);
         if (draw == 1)
         {
           var dynData = DynamicData.For(chestSpawnsForLevel[0]);

@@ -1,4 +1,5 @@
-﻿using FortRise;
+﻿using System.Collections.Generic;
+using FortRise;
 using Microsoft.Xna.Framework;
 using Monocle;
 using TowerFall;
@@ -8,17 +9,19 @@ namespace TFModFortRisePickupBlackHole
   [CustomPickup("BlackHolePickup", "0.0")]
   public class BlackHolePickup : Pickup
   {
-    private const float ATTRACTION_RADIUS = 60f;
-    private const float ATTRACTION_FORCE = 2.5f;
-    private const float TELEPORT_RADIUS = 5f;
+    //private const float ATTRACTION_RADIUS = 60f;
+    //private const float ATTRACTION_FORCE = 2.5f;
+    //private const float TELEPORT_RADIUS = 5f;
     private Counter lifeCounter;
-    private Counter portal;
+    //private Counter portal;
     private Vector2 position;
     private Sprite<int> sprite;
     //private Sprite<int> output;
     bool done = false;
     private Vector2 teleportPosition;
     private bool outputFound = false;
+    private Dictionary<Entity, int> teleportImmunity = new Dictionary<Entity, int>();
+    private const int IMMUNITY_FRAMES = 100;   // frames pendant lesquelles l'entité n'est pas attirée après tp
 
     public BlackHolePickup(Vector2 position, Vector2 targetPosition, Pickups pickupType)
         : base(position, targetPosition)
@@ -41,6 +44,25 @@ namespace TFModFortRisePickupBlackHole
     {
       base.Update();
 
+      if (teleportImmunity.Count > 0)
+      {
+        // On fait une copie des clés pour itérer en sécurité
+        var keys = new List<Entity>(teleportImmunity.Keys);
+
+        foreach (var key in keys)
+        {
+          if (!teleportImmunity.ContainsKey(key))
+            continue; // l'entité a été supprimée entre-temps
+
+          teleportImmunity[key]--;
+
+          if (teleportImmunity[key] <= 0)
+          {
+            teleportImmunity.Remove(key); // ok car on itère sur une copie
+          }
+        }
+      }
+
 
       if (!outputFound && !TFModFortRisePickupBlackHoleModule.Settings.random)
       {
@@ -60,6 +82,8 @@ namespace TFModFortRisePickupBlackHole
           }
           attempts++;
         } while (attempts < 50);
+
+        //teleportPosition = new Vector2(position.X + 20, position.Y - 20);
 
         // Create portal effects and teleport
         Sprite<int> destSprite = TFGame.SpriteData.GetSpriteInt("SpawnPortal");
@@ -98,6 +122,8 @@ namespace TFModFortRisePickupBlackHole
 
     private void AttractionEffect(Entity entity)
     {
+      if (teleportImmunity.ContainsKey(entity)) return;
+
       Vector2 direction = this.Position - entity.Position;
       float distance = direction.Length();
 
@@ -108,16 +134,26 @@ namespace TFModFortRisePickupBlackHole
                       * TFModFortRisePickupBlackHoleModule.Settings.attractionForce;
         direction.Normalize();
 
-        // Appliquer la force
+        //float maxSpeed = 300f; 
         if (entity is Player)
         {
           Player player = entity as Player;
           player.Speed += direction * force * Engine.TimeMult;
+          //float speedLength = player.Speed.Length();
+          //if (speedLength > maxSpeed)  //limit speed else game crash when teleport loop
+          //{
+          //  player.Speed = player.Speed / speedLength * maxSpeed;
+          //}
         }
         else if (entity is Arrow)
         {
           Arrow arrow = entity as Arrow;
           arrow.Speed += direction * force * Engine.TimeMult;
+          //float speedLength = arrow.Speed.Length();
+          //if (speedLength > maxSpeed) //limit speed else game crash when teleport loop
+          //{
+          //  arrow.Speed = arrow.Speed / speedLength * maxSpeed;
+          //}
         }
 
         // Téléporter si assez proche
@@ -202,9 +238,26 @@ namespace TFModFortRisePickupBlackHole
 
     private void TeleportEntity(Entity entity)
     {
+      //if (entity is Player player)
+      //{
+      //  player.Speed = Vector2.Zero;
+      //}
+      //else if (entity is Arrow arrow)
+      //{
+      //  arrow.Speed = Vector2.Zero;
+      //}
+
       if (!TFModFortRisePickupBlackHoleModule.Settings.random) {
         // Teleport the entity
         entity.Position = teleportPosition;
+        if (teleportImmunity.ContainsKey(entity))
+        {
+          teleportImmunity[entity] = IMMUNITY_FRAMES;
+        }
+        else
+        {
+          teleportImmunity.Add(entity, IMMUNITY_FRAMES);
+        }
         return;
       }
       // Obtenir la taille exacte de l'entité et son offset de collider
@@ -254,6 +307,13 @@ namespace TFModFortRisePickupBlackHole
 
       // Teleport the entity
       entity.Position = newPos;
+
+      if (teleportImmunity.ContainsKey(entity)) {
+        teleportImmunity[entity] = IMMUNITY_FRAMES;
+      }
+      else {
+        teleportImmunity.Add(entity, IMMUNITY_FRAMES);
+      }
 
       // Remove portals after animation
       destSprite.OnAnimationComplete = (Sprite<int> s) => {
