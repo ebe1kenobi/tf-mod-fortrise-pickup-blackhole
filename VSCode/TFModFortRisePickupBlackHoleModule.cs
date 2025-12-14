@@ -1,55 +1,62 @@
 ﻿using System;
+using System.Diagnostics;
+using System.Reflection.Metadata;
 using FortRise;
-using TowerFall;
+using Microsoft.Extensions.Logging;
 using Monocle;
+using MonoMod.Cil;
+using TowerFall;
 
 namespace TFModFortRisePickupBlackHole
 {
-  [Fort("com.ebe1.kenobi.TFModBlackHole", "TFModBlackHole")]
-  public class TFModFortRisePickupBlackHoleModule : FortModule
+  public class TFModFortRisePickupBlackHoleModule : Mod
   {
     public static TFModFortRisePickupBlackHoleModule Instance;
+
+
+    private static Type[] Registerables = [
+        typeof(BlackHolePickup),
+        typeof(TextureRegistry),
+        typeof(Variants)
+
+    ];
+    internal Type[] Hookables = [
+        //typeof(MyPickup),
+        //typeof(MySession),
+        typeof(MyTreasureSpawner),
+    ];
+    public static TFModFortRisePickupBlackHoleSettings Settings => Instance.GetSettings<TFModFortRisePickupBlackHoleSettings>()!;
     public Atlas Atlas;
-    public override Type SettingsType => typeof(TFModFortRisePickupBlackHoleSettings);
-    public static TFModFortRisePickupBlackHoleSettings Settings => (TFModFortRisePickupBlackHoleSettings)Instance.InternalSettings;
-    public TFModFortRisePickupBlackHoleModule()
+    //public override Type SettingsType => typeof(TFModFortRisePickupBlackHoleSettings);
+    //public static TFModFortRisePickupBlackHoleSettings Settings => (TFModFortRisePickupBlackHoleSettings)Instance.InternalSettings;
+    public TFModFortRisePickupBlackHoleModule(IModContent content, IModuleContext context, ILogger logger) : base(content, context, logger)
     {
+      if(!Debugger.IsAttached)
+      {
+        //Debugger.Launch(); // Proposera d’attacher Visual Studio
+      }
       Instance = this;
-      Logger.Init("BlackHole");
+      TFModFortRisePickupBlackHole.Logger.Init("BlackHole");
+
+      foreach (var hookable in Hookables)
+      {
+        hookable.GetMethod(nameof(IHookable.Load))!.Invoke(null, [context.Harmony]);
+      }
+
+      foreach (var registerable in Registerables)
+      {
+        registerable.GetMethod(nameof(IRegisterable.Register))!.Invoke(null, [content, context.Registry]);
+      }
     }
 
-    public override void Load()
+    public override ModuleSettings CreateSettings()
     {
-      MyPickup.Load();
-      MySession.Load();
-      MyTreasureSpawner.Load();
-    }
-
-    public override void Unload()
-    {
-      MyPickup.Unload();
-      MySession.Unload();
-      MyTreasureSpawner.Unload();
-      Instance = null;
-    }
-
-    public override void LoadContent()
-    {
-      Atlas = Content.LoadAtlas("Atlas/atlas.xml", "Atlas/atlas.png");
+      return new TFModFortRisePickupBlackHoleSettings();
     }
 
     public static bool activated()
     {
-      return VariantManager.GetCustomVariant("BlackHole") || TFModFortRisePickupBlackHoleModule.Settings.activated;
-    }
-
-    public override void OnVariantsRegister(VariantManager manager, bool noPerPlayer = false)
-    {
-      var icon = new CustomVariantInfo(
-          "BlackHole", VariantManager.GetVariantIconFromName("BlackHole", Atlas),
-          CustomVariantFlags.None
-          );
-      manager.AddVariant(icon);
+      return Variants.BlackHole.IsActive() || TFModFortRisePickupBlackHoleModule.Settings.activated;
     }
   }
 }

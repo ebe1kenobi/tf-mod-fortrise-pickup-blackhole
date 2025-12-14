@@ -1,7 +1,13 @@
 {
 	"name": "BlackHole",
-	"version": "0.0.3",
+	"version": "1.0.3",
 	"author": "ebe1.kenobi",
 	"description": "BlackHole",
-	"dll": "TFModFortRisePickupBlackHole.dll"
+	"dll": "TFModFortRisePickupBlackHole.dll",
+	"dependencies": [
+		{
+			"name": "FortRise",
+			"version": "5.0.0"
+		}
+	]
 }

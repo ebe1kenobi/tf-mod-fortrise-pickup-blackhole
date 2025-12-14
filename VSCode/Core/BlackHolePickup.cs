@@ -6,8 +6,7 @@ using TowerFall;
 
 namespace TFModFortRisePickupBlackHole
 {
-  [CustomPickup("BlackHolePickup", "0.0")]
-  public class BlackHolePickup : Pickup
+  public class BlackHolePickup : Pickup, IRegisterable
   {
     //private const float ATTRACTION_RADIUS = 60f;
     //private const float ATTRACTION_FORCE = 2.5f;
@@ -23,7 +22,18 @@ namespace TFModFortRisePickupBlackHole
     private Dictionary<Entity, int> teleportImmunity = new Dictionary<Entity, int>();
     private const int IMMUNITY_FRAMES = 100;   // frames pendant lesquelles l'entité n'est pas attirée après tp
 
-    public BlackHolePickup(Vector2 position, Vector2 targetPosition, Pickups pickupType)
+    public static IPickupEntry BlackHoleMeta = null!;
+
+    public static void Register(IModContent content, IModRegistry registry)
+    {
+      BlackHoleMeta = registry.Pickups.RegisterPickups("BlackHolePickup", new()
+      {
+        Name = "BlackHolePickup",
+        PickupType = typeof(BlackHolePickup)
+      });
+    }
+
+    public BlackHolePickup(Vector2 position, Vector2 targetPosition)
         : base(position, targetPosition)
     {
       this.position = position;
