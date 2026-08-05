@@ -1,4 +1,4 @@
-﻿using FortRise;
+using FortRise;
 
 namespace TFModFortRisePickupBlackHole
 {
@@ -10,6 +10,9 @@ namespace TFModFortRisePickupBlackHole
     {
       BlackHole = registry.Variants.RegisterVariant("BlackHole", new()
       {
+        // Header commun a tous mes mods : sans lui FortRise retombe sur le nom du
+        // mod et chacun cree sa propre colonne dans l'ecran des variantes.
+        Header = "EBE1 MODS",
         Title = "BlackHole",
         Flags = CustomVariantFlags.None,
         Icon = TextureRegistry.BlackHole
