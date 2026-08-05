@@ -1,13 +1,45 @@
-New pickup. A black hole will appear from a treasure chest. The attraction will be strongest near the black hole. You will be teleported to the exit with the same direction and speed.
-![compil4](https://github.com/user-attachments/assets/ee5d1adf-068e-40b6-bc7c-eb223bd76a11)
+# BlackHole
 
-The exit of the blackhole can be persistent or random (see settings)
+Adds a pickup that spawns a black hole: it pulls nearby players in, then
+teleports them. Radius, pull strength and teleport distance are adjustable.
 
-The periodicity of apparition of the pickup can be set in the settings.
+A mod for **FortRise 5** (>= 5.3.3). The FortRise 4 version (`tf-mod-fortrise-pickup-blackhole`) is no longer maintained: fixes and new features only land in this repository.
 
-![image](https://github.com/user-attachments/assets/4b4ac34a-2401-4f5e-8c74-d7643f5ad5ff)
+## Installation
 
+1. Install FortRise 5 and start the game through `FortRise.exe`.
+2. Copy `release/blackhole` (or the shipped folder) into `<TowerFall>/FortRise/Mods/`.
 
-TODO : the arrow seem to disappear threw the blackhole.
+Settings are under **Options > Mods > BlackHole**.
+Data and log files live in `<TowerFall>/FortRise/Saves/BlackHole/` and `<TowerFall>/FortRise/Logs/`.
 
-TODO: game can crash sometime...
+## Usage
+
+Tick the **BlackHole** variant on the versus variants screen, or turn on the
+"Pickup activated even when variant is not selected" setting.
+
+> All my mods declare the same `Header` (`EBE1 MODS`), so their variants are
+> grouped into a **single column** of the variants screen instead of one column
+> per mod.
+
+## Settings
+
+| Setting | Purpose |
+|---------|---------|
+| Pickup activated even when variant is not selected | spawn the pickup even when the variant is unticked |
+| Periodicity | `Normal` (random roll) or `Test` (every level) |
+| Treasure Rate 1 chance on N | spawn odds: 1 chance in N |
+| Random teleportation | random destination instead of a fixed one |
+| Attraction radius | radius within which players are pulled in |
+| Attraction force | strength of the pull |
+| Teleport radius | how far the player is thrown |
+
+## Build / deployment
+
+| Script | Purpose |
+|--------|---------|
+| `script/release.bat` | build, then assemble into `release/` |
+| `script/deploy.bat` | copy `release/` into the TowerFall `Mods` folder |
+| `script/release_deploy.bat` | both, one after the other |
+
+Paths (game folder, module name) are set in `script/config.bat`.
