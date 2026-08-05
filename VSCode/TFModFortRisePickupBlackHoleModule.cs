@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Reflection.Metadata;
 using FortRise;
@@ -36,7 +36,7 @@ namespace TFModFortRisePickupBlackHole
         //Debugger.Launch(); // Proposera d’attacher Visual Studio
       }
       Instance = this;
-      TFModFortRisePickupBlackHole.Logger.Init("BlackHole");
+      TFModFortRisePickupBlackHole.Logger.Init(Meta.Name);
 
       foreach (var hookable in Hookables)
       {
