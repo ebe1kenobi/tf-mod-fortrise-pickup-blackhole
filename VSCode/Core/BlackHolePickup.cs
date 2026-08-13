@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using FortRise;
 using Microsoft.Xna.Framework;
 using Monocle;
@@ -33,6 +33,10 @@ namespace TFModFortRisePickupBlackHole
       BlackHoleMeta = registry.Pickups.RegisterPickups("BlackHolePickup", new()
       {
         Name = "BlackHolePickup",
+        // Une unite de masque vaut un milliieme, le taux le plus bas du jeu : c'est
+        // ce qui permet au reglage de descendre sous 1 alors que l'API ne sait
+        // ajouter que des entiers. Voir Rarity.
+        Chance = Rarity.Unit,
         PickupType = typeof(BlackHolePickup),
         CreatePickup = args => new BlackHolePickup(args.Position, args.TargetPosition)
       });
