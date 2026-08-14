@@ -1,5 +1,7 @@
 # BlackHole
 
+![compil4](https://github.com/user-attachments/assets/ee5d1adf-068e-40b6-bc7c-eb223bd76a11)
+
 Adds a pickup that spawns a black hole: it pulls nearby players in, then
 teleports them. Radius, pull strength and teleport distance are adjustable.
 
