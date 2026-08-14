@@ -26,6 +26,13 @@ written to disk when the window closes.
 > grouped into a **single column** of the variants screen instead of one column
 > per mod.
 
+<img width="666" height="444" alt="image" src="https://github.com/user-attachments/assets/e8c220bc-f67d-4220-969e-b71f4d1b1489" />
+
+<img width="805" height="223" alt="image" src="https://github.com/user-attachments/assets/0db5758c-8e6b-4b2e-82f6-120ef3ea54e6" />
+
+<img width="828" height="593" alt="image" src="https://github.com/user-attachments/assets/de309be2-251c-4abb-a692-b9a369ff8496" />
+
+
 ## Settings
 
 | Setting | Purpose |
